@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Feliz Cumpleaños Yari</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            overflow: hidden;
+            background: black;
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #bgCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        .game-container { text-align: center; width: 90%; max-width: 420px; z-index: 10; }
+
+        /* MENU */
+        .menu button {
+            width: 100%;
+            margin: 15px 0;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 40px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .section { display: none; width: 100%; }
+        .section.active { display: block; animation: fadeIn 1s; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* DESCRIPCIÓN DINÁMICA */
+        .traits-box {
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 35px;
+            font-weight: 700;
+            text-align: center;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: scale(0.5) rotate(-5deg);
+        }
+
+        .traits-box.show { opacity: 1; transform: scale(1.1) rotate(0deg); }
+        
+        /* Colores por tipo */
+        .trait-good { text-shadow: 0 0 20px #fff, 0 0 40px #ffd700; color: #fff; }
+        .trait-bad { text-shadow: 0 0 20px #ff0055, 0 0 40px #ff6b6b; color: #ffb8b8; }
+
+        /* MENSAJE ELEGANTE */
+        .message-box {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-style: italic;
+            line-height: 1.6;
+            white-space: pre-line;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            border-left: 3px solid #9d4edd;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* JUEGO */
+        .game-area { position: relative; height: 350px; margin-top: 20px; }
+        .game-area button { position: absolute; padding: 18px 25px; border: none; border-radius: 40px; font-weight: bold; cursor: pointer; }
+        #optionDani { background: #ff6b6b; color: white; left: 5%; top: 40%; }
+        #optionNoDani { background: #4ecdc4; color: #00332e; right: 5%; top: 40%; z-index: 100; }
+
+        .final {
+            display: none;
+            background: rgba(255,215,0,0.1);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #ffd700;
+            margin-top: 20px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 24px;
+            color: #ffd700;
+        }
+
+        .password-screen input { padding: 15px; border-radius: 30px; border: none; width: 80%; margin-bottom: 10px; }
+        .password-screen button { padding: 12px 30px; border-radius: 30px; border: none; background: #9d4edd; color: white; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="password-screen" id="passwordScreen">
+    <h2 style="margin-bottom: 20px; font-family: 'Dancing Script', cursive; font-size: 35px;">Para: Yari ✨</h2>
+    <input type="text" id="pass" placeholder="¿Cómo te llamas?">
+    <button onclick="checkPass()">Entrar</button>
+</div>
+
+<div class="game-container" id="mainContent" style="display:none;">
+
+    <div class="menu" id="menu">
+        <h1 style="font-family: 'Dancing Script', cursive; font-size: 40px; margin-bottom: 20px; color: #ffd700;">¡Feliz Cumpleaños!</h1>
+        <button onclick="startTraits()">✨ Cómo te describo</button>
+        <button onclick="startMessage()">📝 Mensaje Sincero</button>
+        <button onclick="startGame()">🎯 El Juego de la Verdad</button>
+    </div>
+
+    <div class="section" id="traitsSection">
+        <div class="traits-box" id="traitBox"></div>
+    </div>
+
+    <div class="section" id="messageSection">
+        <div class="message-box" id="messageText"></div>
+    </div>
+
+    <div class="section" id="gameSection">
+        <h3 style="font-size: 24px;">¿Dani es mentiroso?</h3>
+        <p style="font-size: 14px; opacity: 0.7;">(Solo hay una respuesta correcta)</p>
+        <div class="game-area">
+            <button id="optionDani" onclick="wrongAnswer()">Sí, mucho 😈</button>
+            <button id="optionNoDani" onclick="correctAnswer()">No, es un ángel 😇</button>
+        </div>
+        <div class="final" id="finalMessage">
+            🎉 ¡Sabía que lo aceptarías! <br><br>
+            Tu regalo ya está en tu cuenta 💛<br>
+            Disfrútalo, te lo mereces.<br>
+            ¡Felicidades Yari! ✨
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+/* ===== FONDO NEBULOSA ===== */
+const canvas = document.getElementById("bgCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+for(let i=0; i<150; i++){
+    stars.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        r: Math.random()*1.5,
+        a: Math.random(),
+        speed: 0.005 + Math.random()*0.01
+    });
+}
+
+function animate(){
+    ctx.fillStyle = "#0a001a";
+    ctx.fillRect(0,0,canvas.width, canvas.height);
+    
+    stars.forEach(s => {
+        s.a += s.speed;
+        if(s.a >= 1 || s.a <= 0.2) s.speed *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+        ctx.fill();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== LÓGICA ===== */
+function checkPass(){
+    if(document.getElementById("pass").value.toLowerCase() === "yari"){
+        document.getElementById("passwordScreen").style.display = "none";
+        document.getElementById("mainContent").style.display = "block";
+        confetti({particleCount: 200, spread: 100});
+    }
+}
+
+function resetSections(){
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById("menu").style.display = "block";
+}
+
+/* ===== CUALIDADES DINÁMICAS ===== */
+function startTraits(){
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("traitsSection").classList.add("active");
+
+    const traits = [
+        {t: "💖 Amable", g: true},
+        {t: "😂 Chévere", g: true},
+        {t: "🤪 Loca x1", g: false},
+        {t: "✨ Sincera", g: true},
+        {t: "🤯 Loca x2", g: false},
+        {t: "🧠 Inteligente", g: true},
+        {t: "👻 Loca x3", g: false},
+        {t: "😈 Vengativa", g: false},
+        {t: "💪 Trabajadora", g: true},
+        {t: "💢 Peleona", g: false},
+        {t: "🤍 Leal", g: true}
+    ];
+
+    let box = document.getElementById("traitBox");
+    let i = 0;
+
+    function showNext(){
+        if(i >= traits.length){
+            setTimeout(resetSections, 2000);
+            return;
+        }
+
+        box.textContent = traits[i].t;
+        // Quitar clases anteriores
+        box.className = "traits-box"; 
+        // Añadir clase según si es "buena" o "mala"
+        box.classList.add(traits[i].g ? "trait-good" : "trait-bad");
+        
+        box.classList.add("show");
+
+        setTimeout(() => {
+            box.classList.remove("show");
+            i++;
+            setTimeout(showNext, 600);
+        }, 2500);
+    }
+    showNext();
+}
+
+/* ===== MENSAJE MEJORADO ===== */
+function startMessage(){
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("messageSection").classList.add("active");
+
+    const text = `Yari, hoy es tu día... ✨
+
+Gracias por tu amistad sincera,por cada conversacion y cada risa, porque en serio lo aprecio mucho.
+
+Gracias por enseñarme que, detras de una pantalla pude, conocer a alguien incleible, que aunque tenga dias malos, siempre podre hablas con tigo.
+
+Porque más allá del orgullo, más allá de las discusiones tontas, aunque seamos dramáticos, aunque tú estés loca 😌 hay algo que no cambia:te aprecio demasiado.
+
+Gracias por cada risa, por cada pelea absurda,por cada momento real.
+
+Y aunque digas que miento,sabes que siempre voy a estar.
+
+Feliz cumpleaños Yari ✨`;
+
+    let container = document.getElementById("messageText");
+    container.textContent = "";
+    let i = 0;
+
+    function type(){
+        if(i < text.length){
+            container.textContent += text.charAt(i);
+            i++;
+            setTimeout(type, 60);
+        } else {
+            confetti({particleCount: 100, spread: 70});
+            setTimeout(resetSections, 10000);
+        }
+    }
+    type();
+}
+
+/* ===== JUEGO ===== */
+let sizeNo = 1;
+function startGame(){
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("gameSection").classList.add("active");
+}
+
+function wrongAnswer(){
+    let btnNo = document.getElementById("optionNoDani");
+    let btnYes = document.getElementById("optionDani");
+    
+    sizeNo += 0.2; 
+    btnNo.style.transform = `scale(${sizeNo})`;
+    
+    // El botón del "Sí" se va haciendo chiquito
+    btnYes.style.transform = `scale(${1 / (sizeNo/1.5)})`;
+    btnYes.style.opacity = 0.5;
+
+    // Mover el botón NO a lugares locos
+    btnNo.style.left = Math.random()*50 + "%";
+    btnNo.style.top = Math.random()*70 + "%";
+}
+
+function correctAnswer(){
+    document.getElementById("optionDani").style.display = "none";
+    document.getElementById("finalMessage").style.display = "block";
+    confetti({particleCount: 400, spread: 200, origin: {y: 0.8}});
+}
+</script>
+
+</body>
+</html>
